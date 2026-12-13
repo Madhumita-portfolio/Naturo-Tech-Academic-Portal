@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management - Naturo Tech</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="registration-page attendance-page">
+
+<header class="registration-header">
+    <h2>Naturo Tech</h2>
+    <a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<main class="registration-container">
+
+    <div class="registration-heading">
+        <h1>Attendance Management</h1>
+        <p>Mark attendance and monitor student attendance percentages.</p>
+    </div>
+
+    <!-- MARK ATTENDANCE -->
+
+    <div class="student-form">
+        <h3>Mark Student Attendance</h3>
+
+        <form id="attendanceForm">
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Select Student</label>
+                    <select name="studentId" id="studentSelect" required>
+                        <option value="">Select Student</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Subject</label>
+                    <select name="subjectId" id="subjectSelect" required>
+                        <option value="">Select Subject</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Attendance Date</label>
+                    <input type="date" name="date" id="attendanceDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Attendance Status</label>
+                    <select name="status" id="attendanceStatus" required>
+                        <option value="">Select Status</option>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-buttons">
+                <button type="reset" class="reset-btn">Clear Form</button>
+                <button type="submit" class="submit-btn">Save Attendance</button>
+            </div>
+        </form>
+
+        <p id="attendanceMessage"></p>
+    </div>
+
+    <!-- ATTENDANCE SUMMARY -->
+
+    <div class="attendance-summary">
+
+        <div class="summary-card total-card">
+            <div class="summary-icon">📚</div>
+            <h3>Total Classes</h3>
+            <h1 id="totalClasses">0</h1>
+            <p>Classes conducted</p>
+        </div>
+
+        <div class="summary-card present-card">
+            <div class="summary-icon">✅</div>
+            <h3>Present</h3>
+            <h1 id="presentClasses">0</h1>
+            <p>Classes attended</p>
+        </div>
+
+        <div class="summary-card absent-card">
+            <div class="summary-icon">❌</div>
+            <h3>Absent</h3>
+            <h1 id="absentClasses">0</h1>
+            <p>Classes missed</p>
+        </div>
+
+    </div>
+
+    <!-- ATTENDANCE PERCENTAGE -->
+
+    <div class="percentage-card">
+
+        <div class="percentage-info">
+            <h3>Attendance Performance</h3>
+            <p>Your overall attendance percentage</p>
+            <h1 id="overallPercentage">0%</h1>
+            <p id="attendanceRemark">No attendance records yet.</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+    </div>
+
+    <!-- ATTENDANCE RECORDS -->
+
+    <div class="student-form attendance-records">
+
+        <h3>📋 Attendance Records</h3>
+        <p class="record-subtitle">Detailed student attendance history</p>
+
+        <div class="students-table-container">
+
+            <table class="students-table">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Subject</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="attendanceTable"></tbody>
+            </table>
+
+        </div>
+
+        <p id="noAttendance" class="empty-message">
+            No attendance records available yet.
+        </p>
+
+    </div>
+
+</main>
+
+<script>
+
+// GET EXISTING DATA
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let subjects = JSON.parse(localStorage.getItem("subjects")) || [];
+let attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+
+const studentSelect = document.getElementById("studentSelect");
+const subjectSelect = document.getElementById("subjectSelect");
+const attendanceDate = document.getElementById("attendanceDate");
+const attendanceForm = document.getElementById("attendanceForm");
+
+// SET TODAY'S DATE
+
+attendanceDate.value = new Date().toISOString().split("T")[0];
+
+// LOAD STUDENTS
+
+function loadStudents() {
+
+    studentSelect.innerHTML =
+        '<option value="">Select Student</option>';
+
+    students.forEach(student => {
+
+        let option = document.createElement("option");
+
+        option.value = student.studentId;
+        option.textContent =
+            student.studentId + " - " + student.fullName;
+
+        studentSelect.appendChild(option);
+
+    });
+
+}
+
+// LOAD SUBJECTS
+
+function loadSubjects() {
+
+    subjectSelect.innerHTML =
+        '<option value="">Select Subject</option>';
+
+    subjects.forEach(subject => {
+
+        let option = document.createElement("option");
+
+        option.value = subject.subjectId;
+        option.textContent =
+            subject.subjectId + " - " + subject.subjectName;
+
+        subjectSelect.appendChild(option);
+
+    });
+
+}
+
+// SAVE ATTENDANCE
+
+attendanceForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const studentId = studentSelect.value;
+    const subjectId = subjectSelect.value;
+    const date = attendanceDate.value;
+    const status = document.getElementById("attendanceStatus").value;
+
+    const student = students.find(
+        s => String(s.studentId) === String(studentId)
+    );
+
+    const subject = subjects.find(
+        s => String(s.subjectId) === String(subjectId)
+    );
+
+    if (!student || !subject) {
+        alert("Please select a valid student and subject.");
+        return;
+    }
+
+    const record = {
+        studentId: student.studentId,
+        studentName: student.fullName,
+        subjectId: subject.subjectId,
+        subjectName: subject.subjectName,
+        date: date,
+        status: status
+    };
+
+    // CHECK FOR DUPLICATE DATE
+
+    const existingIndex = attendance.findIndex(a =>
+        String(a.studentId) === String(studentId) &&
+        String(a.subjectId) === String(subjectId) &&
+        a.date === date
+    );
+
+    if (existingIndex !== -1) {
+
+        attendance[existingIndex] = record;
+
+        alert("Existing attendance record updated!");
+
+    } else {
+
+        attendance.push(record);
+
+        alert("Attendance saved successfully!");
+
+    }
+
+    localStorage.setItem("attendance", JSON.stringify(attendance));
+
+    attendanceForm.reset();
+
+    attendanceDate.value = new Date().toISOString().split("T")[0];
+
+    displayAttendance();
+    displayPercentage();
+
+});
+
+// DISPLAY ATTENDANCE RECORDS
+
+function displayAttendance() {
+
+    const table = document.getElementById("attendanceTable");
+    const emptyMessage = document.getElementById("noAttendance");
+
+    table.innerHTML = "";
+
+    if (attendance.length === 0) {
+
+        emptyMessage.style.display = "block";
+        return;
+
+    }
+
+    emptyMessage.style.display = "none";
+
+    attendance.forEach(record => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            record.studentId,
+            record.studentName,
+            record.subjectName,
+            record.date
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+            cell.textContent = value || "";
+            row.appendChild(cell);
+
+        });
+
+        const statusCell = document.createElement("td");
+        const statusBadge = document.createElement("span");
+
+        statusBadge.textContent = record.status;
+
+        statusBadge.className =
+            record.status === "Present"
+            ? "status-present"
+            : "status-absent";
+
+        statusCell.appendChild(statusBadge);
+        row.appendChild(statusCell);
+
+        table.appendChild(row);
+
+    });
+
+}
+
+// DISPLAY ATTENDANCE PERCENTAGE
+
+function displayPercentage() {
+
+    const total = attendance.length;
+
+    const present = attendance.filter(
+        record => record.status === "Present"
+    ).length;
+
+    const absent = attendance.filter(
+        record => record.status === "Absent"
+    ).length;
+
+    const percentage = total > 0
+        ? Math.round((present / total) * 100)
+        : 0;
+
+    document.getElementById("totalClasses").textContent = total;
+
+    document.getElementById("presentClasses").textContent = present;
+
+    document.getElementById("absentClasses").textContent = absent;
+
+    document.getElementById("overallPercentage").textContent =
+        percentage + "%";
+
+    document.getElementById("progressBar").style.width =
+        percentage + "%";
+
+    const remark = document.getElementById("attendanceRemark");
+
+    if (total === 0) {
+
+        remark.textContent = "No attendance records yet.";
+
+    } else if (percentage >= 75) {
+
+        remark.textContent = "Excellent! Your attendance is good. 🎉";
+
+    } else {
+
+        remark.textContent = "Warning! Your attendance is below 75%. ⚠️";
+
+    }
+
+}
+
+// INITIALIZE PAGE
+
+loadStudents();
+loadSubjects();
+displayAttendance();
+displayPercentage();
+
+</script>
+
+</body>
+</html>

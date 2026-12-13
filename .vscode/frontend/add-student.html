@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - Naturo Tech</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="registration-page">
+
+<header class="registration-header">
+    <h2>Naturo Tech</h2>
+    <a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<main class="registration-container">
+
+    <div class="registration-heading">
+        <h1>Student Registration</h1>
+        <p>Enter the details to register a new student.</p>
+    </div>
+
+    <form class="student-form" id="studentForm">
+
+        <h3>Personal Information</h3>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Student ID</label>
+                <input type="text" name="studentId" placeholder="Enter Student ID" required>
+            </div>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="fullName" placeholder="Enter Full Name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Date of Birth</label>
+                <input type="date" name="dob" required>
+            </div>
+
+            <div class="form-group">
+                <label>Gender</label>
+                <select name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="Enter Email Address" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" name="phone" placeholder="Enter Phone Number"
+                       pattern="[0-9]{10}" maxlength="10" required>
+            </div>
+
+        </div>
+
+        <h3>Academic Information</h3>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Department</label>
+                <select name="department" required>
+                    <option value="">Select Department</option>
+                    <option>ECE</option>
+                    <option>CSE</option>
+                    <option>EEE</option>
+                    <option>IT</option>
+                    <option>Mechanical</option>
+                    <option>Civil</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Year of Study</label>
+                <select name="year" required>
+                    <option value="">Select Year</option>
+                    <option>First Year</option>
+                    <option>Second Year</option>
+                    <option>Third Year</option>
+                    <option>Fourth Year</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Semester</label>
+                <select name="semester" required>
+                    <option value="">Select Semester</option>
+                    <option>Semester 1</option>
+                    <option>Semester 2</option>
+                    <option>Semester 3</option>
+                    <option>Semester 4</option>
+                    <option>Semester 5</option>
+                    <option>Semester 6</option>
+                    <option>Semester 7</option>
+                    <option>Semester 8</option>
+                </select>
+            </div>
+
+        </div>
+
+        <h3>Parent / Guardian Information</h3>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Father's Name</label>
+                <input type="text" name="fatherName" placeholder="Enter Father's Name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Father's Mobile Number</label>
+                <input type="tel" name="fatherMobile"
+                       placeholder="Enter Father's Mobile Number"
+                       pattern="[0-9]{10}" maxlength="10" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mother's Name</label>
+                <input type="text" name="motherName" placeholder="Enter Mother's Name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mother's Mobile Number</label>
+                <input type="tel" name="motherMobile"
+                       placeholder="Enter Mother's Mobile Number"
+                       pattern="[0-9]{10}" maxlength="10" required>
+            </div>
+
+        </div>
+
+        <h3>Address Information</h3>
+
+        <div class="form-group address-group">
+            <label>Permanent Address</label>
+            <textarea name="address" rows="4"
+                      placeholder="Enter Student Address"></textarea>
+        </div>
+
+        <div class="form-buttons">
+            <button type="reset" class="reset-btn">Clear Form</button>
+            <button type="submit" class="submit-btn">Register Student</button>
+        </div>
+
+    </form>
+
+</main>
+
+<script>
+    const studentForm = document.getElementById("studentForm");
+
+    studentForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const formData = new FormData(studentForm);
+        const student = Object.fromEntries(formData.entries());
+
+        let students = JSON.parse(localStorage.getItem("students")) || [];
+
+        const existingStudent = students.find(
+            s => s.studentId.toLowerCase() === student.studentId.trim().toLowerCase()
+        );
+
+        if (existingStudent) {
+            alert("This Student ID already exists!");
+            return;
+        }
+
+        student.studentId = student.studentId.trim();
+
+        students.push(student);
+
+        localStorage.setItem("students", JSON.stringify(students));
+
+        alert("Student Registered Successfully!");
+
+        studentForm.reset();
+
+        window.location.href = "view-students.html";
+    });
+</script>
+
+</body>
+</html>

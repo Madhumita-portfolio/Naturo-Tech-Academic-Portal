@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Details - Naturo Tech</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="registration-page">
+
+<header class="registration-header">
+    <h2>Naturo Tech</h2>
+    <a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<main class="students-container">
+
+    <div class="students-heading">
+        <h1>Student Details</h1>
+        <p>View and search for registered students.</p>
+    </div>
+
+    <div class="student-search">
+        <input type="text" id="searchStudent"
+               placeholder="Search by Student ID or Name..."
+               onkeyup="searchStudents()">
+    </div>
+
+    <div class="students-table-container">
+
+        <table class="students-table" id="studentsTable">
+
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Date of Birth</th>
+                    <th>Gender</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th>Semester</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Father's Name</th>
+                    <th>Father's Mobile</th>
+                    <th>Mother's Name</th>
+                    <th>Mother's Mobile</th>
+                    <th>Address</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentTableBody">
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p id="noRecords" class="empty-message">
+        No student records available yet.
+    </p>
+
+</main>
+
+<script>
+    let allStudents = [];
+
+    function displayStudents(students) {
+
+        const tableBody = document.getElementById("studentTableBody");
+        const noRecords = document.getElementById("noRecords");
+
+        tableBody.innerHTML = "";
+
+        if (students.length === 0) {
+            noRecords.style.display = "block";
+            return;
+        }
+
+        noRecords.style.display = "none";
+
+        students.forEach(student => {
+
+            const row = document.createElement("tr");
+
+            const fields = [
+                "studentId", "fullName", "dob", "gender",
+                "department", "year", "semester", "email",
+                "phone", "fatherName", "fatherMobile",
+                "motherName", "motherMobile", "address"
+            ];
+
+            fields.forEach(field => {
+                const cell = document.createElement("td");
+                cell.textContent = student[field] || "-";
+                row.appendChild(cell);
+            });
+
+            tableBody.appendChild(row);
+        });
+    }
+
+    function searchStudents() {
+
+        const searchValue = document.getElementById("searchStudent")
+                                  .value.toLowerCase();
+
+        const filteredStudents = allStudents.filter(student =>
+            student.studentId.toLowerCase().includes(searchValue) ||
+            student.fullName.toLowerCase().includes(searchValue)
+        );
+
+        displayStudents(filteredStudents);
+    }
+
+    allStudents = JSON.parse(localStorage.getItem("students")) || [];
+
+    displayStudents(allStudents);
+</script>
+
+</body>
+</html>

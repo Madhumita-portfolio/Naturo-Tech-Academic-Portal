@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subjects & Teachers - Naturo Tech</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="registration-page subjects-page">
+
+<header class="registration-header">
+    <h2>Naturo Tech</h2>
+    <a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<main class="registration-container">
+
+    <div class="registration-heading">
+        <h1>Subjects & Teachers</h1>
+        <p>Manage subjects and their assigned teachers.</p>
+    </div>
+
+    <div class="student-form">
+
+        <h3>Add Subject and Teacher</h3>
+
+        <form id="subjectForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Subject ID</label>
+                    <input type="text" name="subjectId"
+                           placeholder="Example: SUB001" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Subject Name</label>
+                    <input type="text" name="subjectName"
+                           placeholder="Enter Subject Name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Subject Code</label>
+                    <input type="text" name="subjectCode"
+                           placeholder="Example: 23ECT201" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Department</label>
+                    <select name="department" required>
+                        <option value="">Select Department</option>
+                        <option>ECE</option>
+                        <option>CSE</option>
+                        <option>EEE</option>
+                        <option>IT</option>
+                        <option>Mechanical</option>
+                        <option>Civil</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Semester</label>
+                    <select name="semester" required>
+                        <option value="">Select Semester</option>
+                        <option>Semester 1</option>
+                        <option>Semester 2</option>
+                        <option>Semester 3</option>
+                        <option>Semester 4</option>
+                        <option>Semester 5</option>
+                        <option>Semester 6</option>
+                        <option>Semester 7</option>
+                        <option>Semester 8</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Teacher ID</label>
+                    <input type="text" name="teacherId"
+                           placeholder="Enter Teacher ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Teacher Name</label>
+                    <input type="text" name="teacherName"
+                           placeholder="Enter Teacher Name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Teacher Email</label>
+                    <input type="email" name="teacherEmail"
+                           placeholder="Enter Teacher Email" required>
+                </div>
+
+            </div>
+
+            <div class="form-buttons">
+                <button type="reset" class="reset-btn">Clear Form</button>
+                <button type="submit" class="submit-btn">Add Subject</button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="student-form subjects-list">
+
+        <h3>Subject and Teacher Details</h3>
+
+        <div class="student-search">
+            <input type="text" id="subjectSearch"
+                   placeholder="Search subject, code or teacher..."
+                   oninput="searchSubjects()">
+        </div>
+
+        <div class="students-table-container">
+
+            <table class="students-table">
+                <thead>
+                    <tr>
+                        <th>Subject ID</th>
+                        <th>Subject Name</th>
+                        <th>Subject Code</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Teacher ID</th>
+                        <th>Teacher Name</th>
+                        <th>Teacher Email</th>
+                    </tr>
+                </thead>
+
+                <tbody id="subjectTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <p id="noSubjects" class="empty-message">
+            No subjects added yet.
+        </p>
+
+    </div>
+
+</main>
+
+<script>
+
+let subjects = JSON.parse(localStorage.getItem("subjects")) || [];
+
+function displaySubjects(list) {
+
+    const tableBody = document.getElementById("subjectTableBody");
+    const noSubjects = document.getElementById("noSubjects");
+
+    tableBody.innerHTML = "";
+
+    if (list.length === 0) {
+        noSubjects.style.display = "block";
+        return;
+    }
+
+    noSubjects.style.display = "none";
+
+    list.forEach(subject => {
+
+        const row = document.createElement("tr");
+
+        const fields = [
+            "subjectId",
+            "subjectName",
+            "subjectCode",
+            "department",
+            "semester",
+            "teacherId",
+            "teacherName",
+            "teacherEmail"
+        ];
+
+        fields.forEach(field => {
+            const cell = document.createElement("td");
+            cell.textContent = subject[field] || "-";
+            row.appendChild(cell);
+        });
+
+        tableBody.appendChild(row);
+
+    });
+}
+
+document.getElementById("subjectForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const formData = new FormData(this);
+    const subject = Object.fromEntries(formData.entries());
+
+    subjects = JSON.parse(localStorage.getItem("subjects")) || [];
+
+    const duplicate = subjects.some(item =>
+        item.subjectId.toLowerCase() === subject.subjectId.trim().toLowerCase()
+    );
+
+    if (duplicate) {
+        alert("This Subject ID already exists!");
+        return;
+    }
+
+    subject.subjectId = subject.subjectId.trim();
+
+    subjects.push(subject);
+
+    localStorage.setItem("subjects", JSON.stringify(subjects));
+
+    alert("Subject and Teacher added successfully!");
+
+    this.reset();
+
+    displaySubjects(subjects);
+
+});
+
+function searchSubjects() {
+
+    const value = document.getElementById("subjectSearch")
+                         .value.toLowerCase();
+
+    const filtered = subjects.filter(subject =>
+        subject.subjectId.toLowerCase().includes(value) ||
+        subject.subjectName.toLowerCase().includes(value) ||
+        subject.subjectCode.toLowerCase().includes(value) ||
+        subject.teacherName.toLowerCase().includes(value)
+    );
+
+    displaySubjects(filtered);
+}
+
+displaySubjects(subjects);
+
+</script>
+
+</body>
+</html>

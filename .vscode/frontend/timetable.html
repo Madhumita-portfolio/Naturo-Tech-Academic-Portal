@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timetable - Naturo Tech</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.timetable-page {
+    background: #f4f7ff;
+    min-height: 100vh;
+}
+
+.timetable-container {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.timetable-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.timetable-heading h1 {
+    color: #263b70;
+    font-size: 30px;
+}
+
+.timetable-heading p {
+    color: #68748c;
+}
+
+.role-panel, .timetable-form, .schedule-panel {
+    background: white;
+    padding: 24px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 20px rgba(50,70,120,0.07);
+}
+
+.role-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.role-panel select, .timetable-form input,
+.timetable-form select {
+    padding: 12px;
+    border: 1px solid #dce3f2;
+    border-radius: 9px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.role-panel select {
+    max-width: 220px;
+}
+
+.timetable-form h2, .schedule-panel h2 {
+    color: #304477;
+    margin-top: 0;
+}
+
+.timetable-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 17px;
+}
+
+.timetable-form label {
+    display: block;
+    margin: 12px 0 7px;
+    font-weight: 600;
+    color: #43516d;
+}
+
+.timetable-btn {
+    border: none;
+    padding: 11px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+.save-btn {
+    background: #526fe5;
+    color: white;
+}
+
+.clear-btn {
+    background: #edf0fa;
+    color: #43516d;
+}
+
+.schedule-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.day-card {
+    background: #f8f9ff;
+    border: 1px solid #e4e9f8;
+    border-radius: 14px;
+    padding: 17px;
+}
+
+.day-card h3 {
+    color: #526fe5;
+    border-bottom: 1px solid #e1e6f4;
+    padding-bottom: 10px;
+}
+
+.class-card {
+    background: white;
+    border-left: 5px solid #8298f4;
+    border-radius: 10px;
+    padding: 13px;
+    margin: 12px 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+}
+
+.class-card h4 {
+    margin: 0 0 7px;
+    color: #344778;
+}
+
+.class-card p {
+    margin: 5px 0;
+    color: #66718a;
+    font-size: 14px;
+}
+
+.edit-btn {
+    background: #e8efff;
+    color: #3e60c9;
+}
+
+.delete-btn {
+    background: #ffe9e9;
+    color: #d34b4b;
+}
+
+.empty-day {
+    color: #929bb0;
+    font-size: 14px;
+}
+
+.permission-message {
+    background: #fff5dc;
+    color: #916d19;
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+@media(max-width:650px) {
+    .timetable-grid, .schedule-list {
+        grid-template-columns: 1fr;
+    }
+
+    .timetable-container {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body class="timetable-page">
+
+<header class="registration-header">
+    <h2>Naturo Tech</h2>
+    <a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<main class="timetable-container">
+
+    <div class="timetable-heading">
+        <h1>📅 Weekly Timetable</h1>
+        <p>Manage and view your weekly class schedule.</p>
+    </div>
+
+    <!-- ROLE SELECTION -->
+
+    <div class="role-panel">
+        <div>
+            <h3>👤 Select User Role</h3>
+            <p>Choose a role to preview timetable permissions.</p>
+        </div>
+
+        <select id="userRole" onchange="changeRole()">
+            <option value="Admin">Admin</option>
+            <option value="Teacher">Teacher</option>
+            <option value="Student">Student</option>
+        </select>
+    </div>
+
+    <p id="permissionMessage" class="permission-message"></p>
+
+    <!-- ADD / EDIT FORM -->
+
+    <div class="timetable-form" id="formSection">
+
+        <h2 id="formTitle">➕ Add Class to Timetable</h2>
+
+        <form id="timetableForm">
+
+            <div class="timetable-grid">
+
+                <div>
+                    <label>Day</label>
+                    <select id="day" required>
+                        <option value="">Select Day</option>
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                        <option>Saturday</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Subject Name</label>
+                    <input type="text" id="subjectName"
+                    placeholder="Enter subject name" required>
+                </div>
+
+                <div>
+                    <label>Teacher Name</label>
+                    <input type="text" id="teacherName"
+                    placeholder="Enter teacher name" required>
+                </div>
+
+                <div>
+                    <label>Classroom</label>
+                    <input type="text" id="classroom"
+                    placeholder="Example: Room 201" required>
+                </div>
+
+                <div>
+                    <label>Start Time</label>
+                    <input type="time" id="startTime" required>
+                </div>
+
+                <div>
+                    <label>End Time</label>
+                    <input type="time" id="endTime" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="timetable-btn save-btn"
+            id="saveButton">Save Class</button>
+
+            <button type="reset" class="timetable-btn clear-btn"
+            onclick="cancelEdit()">Clear Form</button>
+
+        </form>
+
+    </div>
+
+    <!-- WEEKLY SCHEDULE -->
+
+    <div class="schedule-panel">
+
+        <h2>📚 Weekly Class Schedule</h2>
+
+        <div class="schedule-list" id="scheduleList"></div>
+
+    </div>
+
+</main>
+
+<script>
+
+let timetable = JSON.parse(
+    localStorage.getItem("timetable")
+) || [];
+
+let editingIndex = -1;
+
+const days = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday"
+];
+
+function getRole() {
+    return document.getElementById("userRole").value;
+}
+
+// CHANGE ROLE
+
+function changeRole() {
+
+    const role = getRole();
+
+    const formSection = document.getElementById("formSection");
+    const message = document.getElementById("permissionMessage");
+
+    if (role === "Student") {
+
+        formSection.style.display = "none";
+
+        message.textContent =
+            "👀 Student mode: You can view the timetable but cannot edit or delete classes.";
+
+    } else {
+
+        formSection.style.display = "block";
+
+        message.textContent =
+            "✏️ " + role + " mode: You can add, edit and delete timetable entries.";
+
+    }
+
+    displayTimetable();
+
+}
+
+// SAVE NEW OR UPDATED CLASS
+
+document.getElementById("timetableForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    if (getRole() === "Student") {
+        return;
+    }
+
+    const day = document.getElementById("day").value;
+    const subjectName =
+        document.getElementById("subjectName").value.trim();
+    const teacherName =
+        document.getElementById("teacherName").value.trim();
+    const classroom =
+        document.getElementById("classroom").value.trim();
+    const startTime =
+        document.getElementById("startTime").value;
+    const endTime =
+        document.getElementById("endTime").value;
+
+    if (endTime <= startTime) {
+        alert("End time must be later than start time.");
+        return;
+    }
+
+    const newClass = {
+        day,
+        subjectName,
+        teacherName,
+        classroom,
+        startTime,
+        endTime
+    };
+
+    if (editingIndex === -1) {
+
+        timetable.push(newClass);
+        alert("Class added successfully!");
+
+    } else {
+
+        timetable[editingIndex] = newClass;
+        alert("Timetable updated successfully!");
+
+    }
+
+    localStorage.setItem(
+        "timetable",
+        JSON.stringify(timetable)
+    );
+
+    this.reset();
+    editingIndex = -1;
+
+    document.getElementById("formTitle").textContent =
+        "➕ Add Class to Timetable";
+
+    document.getElementById("saveButton").textContent =
+        "Save Class";
+
+    displayTimetable();
+
+});
+
+// DISPLAY WEEKLY TIMETABLE
+
+function displayTimetable() {
+
+    const scheduleList =
+        document.getElementById("scheduleList");
+
+    scheduleList.innerHTML = "";
+
+    days.forEach(day => {
+
+        const dayCard = document.createElement("div");
+        dayCard.className = "day-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "📅 " + day;
+
+        dayCard.appendChild(heading);
+
+        const dayClasses = timetable
+            .map((item, index) => ({...item, originalIndex: index}))
+            .filter(item => item.day === day)
+            .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+        if (dayClasses.length === 0) {
+
+            const empty = document.createElement("p");
+            empty.className = "empty-day";
+            empty.textContent = "No classes scheduled.";
+            dayCard.appendChild(empty);
+
+        }
+
+        dayClasses.forEach(item => {
+
+            const classCard = document.createElement("div");
+            classCard.className = "class-card";
+
+            const title = document.createElement("h4");
+            title.textContent = "📘 " + item.subjectName;
+
+            const teacher = document.createElement("p");
+            teacher.textContent = "👨‍🏫 Teacher: " + item.teacherName;
+
+            const room = document.createElement("p");
+            room.textContent = "🏫 Room: " + item.classroom;
+
+            const time = document.createElement("p");
+            time.textContent =
+                "⏰ " + item.startTime + " - " + item.endTime;
+
+            classCard.append(title, teacher, room, time);
+
+            if (getRole() !== "Student") {
+
+                const editButton = document.createElement("button");
+                editButton.className = "timetable-btn edit-btn";
+                editButton.textContent = "✏️ Edit";
+
+                editButton.onclick = function() {
+                    editClass(item.originalIndex);
+                };
+
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "timetable-btn delete-btn";
+                deleteButton.textContent = "🗑️ Delete";
+
+                deleteButton.onclick = function() {
+                    deleteClass(item.originalIndex);
+                };
+
+                classCard.append(editButton, deleteButton);
+
+            }
+
+            dayCard.appendChild(classCard);
+
+        });
+
+        scheduleList.appendChild(dayCard);
+
+    });
+
+}
+
+// EDIT CLASS
+
+function editClass(index) {
+
+    if (getRole() === "Student") return;
+
+    const item = timetable[index];
+
+    editingIndex = index;
+
+    document.getElementById("day").value = item.day;
+    document.getElementById("subjectName").value = item.subjectName;
+    document.getElementById("teacherName").value = item.teacherName;
+    document.getElementById("classroom").value = item.classroom;
+    document.getElementById("startTime").value = item.startTime;
+    document.getElementById("endTime").value = item.endTime;
+
+    document.getElementById("formTitle").textContent =
+        "✏️ Edit Timetable Entry";
+
+    document.getElementById("saveButton").textContent =
+        "Update Class";
+
+    document.getElementById("formSection")
+        .scrollIntoView({behavior: "smooth"});
+
+}
+
+// DELETE CLASS
+
+function deleteClass(index) {
+
+    if (getRole() === "Student") return;
+
+    if (confirm("Are you sure you want to delete this class?")) {
+
+        timetable.splice(index, 1);
+
+        localStorage.setItem(
+            "timetable",
+            JSON.stringify(timetable)
+        );
+
+        alert("Class deleted successfully!");
+
+        displayTimetable();
+
+    }
+
+}
+
+// CLEAR / CANCEL EDIT
+
+function cancelEdit() {
+
+    editingIndex = -1;
+
+    document.getElementById("formTitle").textContent =
+        "➕ Add Class to Timetable";
+
+    document.getElementById("saveButton").textContent =
+        "Save Class";
+
+}
+
+// INITIALIZE
+
+changeRole();
+
+</script>
+
+</body>
+</html>

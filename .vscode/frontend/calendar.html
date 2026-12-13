@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academic Calendar - Naturo Tech</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.calendar-page {
+    background: #f5f6ff;
+    min-height: 100vh;
+}
+
+.calendar-container {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.calendar-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.calendar-heading h1 {
+    color: #61458f;
+    font-size: 30px;
+}
+
+.calendar-heading p {
+    color: #77718a;
+}
+
+.calendar-panel,
+.event-form,
+.events-panel {
+    background: white;
+    padding: 24px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 20px rgba(70,50,110,0.07);
+}
+
+.role-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.calendar-page select,
+.calendar-page input,
+.calendar-page textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ded8ee;
+    border-radius: 9px;
+    box-sizing: border-box;
+}
+
+.role-panel select {
+    max-width: 220px;
+}
+
+.event-form h2,
+.events-panel h2 {
+    color: #674b98;
+    margin-top: 0;
+}
+
+.event-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.event-form label {
+    display: block;
+    margin: 12px 0 7px;
+    color: #51466a;
+    font-weight: 600;
+}
+
+.event-form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.calendar-btn {
+    border: none;
+    padding: 11px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+.save-event {
+    background: #8765c4;
+    color: white;
+}
+
+.clear-event {
+    background: #f0ebfa;
+    color: #674b98;
+}
+
+.role-message {
+    background: #f2eaff;
+    color: #674b98;
+    padding: 13px;
+    border-radius: 10px;
+    margin: 15px 0 0;
+}
+
+.month-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.month-controls h2 {
+    color: #674b98;
+    margin: 0;
+}
+
+.month-controls button {
+    background: #eee7fa;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 9px;
+    color: #674b98;
+    cursor: pointer;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 7px;
+}
+
+.weekday {
+    text-align: center;
+    font-weight: 700;
+    color: #7958a8;
+    padding: 10px 2px;
+}
+
+.calendar-day {
+    min-height: 95px;
+    background: #faf9ff;
+    border: 1px solid #ebe6f4;
+    border-radius: 10px;
+    padding: 7px;
+    color: #51466a;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.calendar-day.today {
+    border: 2px solid #9675d0;
+    background: #f4edff;
+}
+
+.calendar-day.empty {
+    background: #f5f4f8;
+}
+
+.event-dot {
+    display: block;
+    margin-top: 6px;
+    padding: 4px;
+    background: #e9ddff;
+    color: #674b98;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.event-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.event-card {
+    padding: 17px;
+    border-radius: 13px;
+    background: #f8f4ff;
+    border-left: 5px solid #a184d2;
+}
+
+.event-card h3 {
+    color: #674b98;
+    margin: 0 0 9px;
+}
+
+.event-card p {
+    color: #716981;
+    margin: 6px 0;
+    font-size: 14px;
+}
+
+.event-category {
+    display: inline-block;
+    padding: 5px 9px;
+    background: #e9ddff;
+    color: #674b98;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.edit-event {
+    background: #e8efff;
+    color: #4262b6;
+}
+
+.delete-event {
+    background: #ffe9e9;
+    color: #d34b4b;
+}
+
+.no-events {
+    color: #8b8298;
+    text-align: center;
+    padding: 20px;
+}
+
+@media(max-width:650px) {
+    .event-grid,
+    .event-list {
+        grid-template-columns: 1fr;
+    }
+
+    .calendar-container {
+        padding: 12px;
+    }
+
+    .calendar-day {
+        min-height: 65px;
+        padding: 4px;
+        font-size: 11px;
+    }
+
+    .event-dot {
+        font-size: 9px;
+    }
+
+    .month-controls h2 {
+        font-size: 17px;
+    }
+}
+</style>
+</head>
+
+<body class="calendar-page">
+
+<header class="registration-header">
+    <h2>Naturo Tech</h2>
+    <a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<main class="calendar-container">
+
+    <div class="calendar-heading">
+        <h1>📅 Academic Calendar</h1>
+        <p>Stay updated with college events, exams and important dates.</p>
+    </div>
+
+    <!-- USER ROLE -->
+
+    <div class="calendar-panel role-panel">
+
+        <div>
+            <h3>👤 User Role</h3>
+            <p>Select a role to preview calendar access.</p>
+        </div>
+
+        <select id="userRole" onchange="changeRole()">
+            <option value="Admin">Admin</option>
+            <option value="Teacher">Teacher</option>
+            <option value="Student">Student</option>
+        </select>
+
+    </div>
+
+    <p id="roleMessage" class="role-message"></p>
+
+    <!-- ADD EVENT FORM -->
+
+    <div class="event-form" id="eventFormSection">
+
+        <h2 id="formTitle">➕ Add Academic Event</h2>
+
+        <form id="eventForm">
+
+            <div class="event-grid">
+
+                <div>
+                    <label>Event Title</label>
+                    <input type="text" id="eventTitle"
+                    placeholder="Example: Semester Examination" required>
+                </div>
+
+                <div>
+                    <label>Event Date</label>
+                    <input type="date" id="eventDate" required>
+                </div>
+
+                <div>
+                    <label>Event Category</label>
+                    <select id="eventCategory" required>
+                        <option value="">Select Category</option>
+                        <option>Examination</option>
+                        <option>Holiday</option>
+                        <option>Workshop</option>
+                        <option>Seminar</option>
+                        <option>College Event</option>
+                        <option>Assignment Deadline</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Event Description</label>
+                    <textarea id="eventDescription"
+                    placeholder="Enter event details"></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="calendar-btn save-event"
+            id="saveEventButton">Save Event</button>
+
+            <button type="reset" class="calendar-btn clear-event"
+            onclick="cancelEdit()">Clear Form</button>
+
+        </form>
+
+    </div>
+
+    <!-- MONTHLY CALENDAR -->
+
+    <div class="calendar-panel">
+
+        <div class="month-controls">
+
+            <button onclick="changeMonth(-1)">❮</button>
+
+            <h2 id="monthYear"></h2>
+
+            <button onclick="changeMonth(1)">❯</button>
+
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+    </div>
+
+    <!-- EVENT LIST -->
+
+    <div class="events-panel">
+
+        <h2>🎉 Upcoming Events</h2>
+
+        <div class="event-list" id="eventList"></div>
+
+        <p class="no-events" id="noEvents">
+            No academic events added yet.
+        </p>
+
+    </div>
+
+</main>
+
+<script>
+
+let events = JSON.parse(
+    localStorage.getItem("academicEvents")
+) || [];
+
+let editingIndex = -1;
+
+let currentDate = new Date();
+
+function getRole() {
+    return document.getElementById("userRole").value;
+}
+
+// ROLE PERMISSIONS PREVIEW
+
+function changeRole() {
+
+    const role = getRole();
+
+    const formSection =
+        document.getElementById("eventFormSection");
+
+    const message =
+        document.getElementById("roleMessage");
+
+    if (role === "Admin") {
+
+        formSection.style.display = "block";
+
+        message.textContent =
+            "✏️ Admin: You can add, edit and delete academic events.";
+
+    } else if (role === "Teacher") {
+
+        formSection.style.display = "none";
+
+        message.textContent =
+            "👀 Teacher: You can view academic calendar events.";
+
+    } else {
+
+        formSection.style.display = "none";
+
+        message.textContent =
+            "👀 Student: You can view academic calendar events.";
+
+    }
+
+    displayEvents();
+    displayCalendar();
+
+}
+
+// ADD OR UPDATE EVENT
+
+document.getElementById("eventForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    if (getRole() !== "Admin") return;
+
+    const title =
+        document.getElementById("eventTitle").value.trim();
+
+    const date =
+        document.getElementById("eventDate").value;
+
+    const category =
+        document.getElementById("eventCategory").value;
+
+    const description =
+        document.getElementById("eventDescription").value.trim();
+
+    const newEvent = {
+        title,
+        date,
+        category,
+        description
+    };
+
+    if (editingIndex === -1) {
+
+        events.push(newEvent);
+        alert("Academic event added successfully!");
+
+    } else {
+
+        events[editingIndex] = newEvent;
+        alert("Academic event updated successfully!");
+
+    }
+
+    localStorage.setItem(
+        "academicEvents",
+        JSON.stringify(events)
+    );
+
+    editingIndex = -1;
+
+    this.reset();
+
+    document.getElementById("formTitle").textContent =
+        "➕ Add Academic Event";
+
+    document.getElementById("saveEventButton").textContent =
+        "Save Event";
+
+    displayEvents();
+    displayCalendar();
+
+});
+
+// DISPLAY EVENT CARDS
+
+function displayEvents() {
+
+    const eventList =
+        document.getElementById("eventList");
+
+    const noEvents =
+        document.getElementById("noEvents");
+
+    eventList.innerHTML = "";
+
+    const upcomingEvents = events
+        .map((item, index) => ({...item, originalIndex: index}))
+        .filter(item => item.date >=
+            new Date().toLocaleDateString("en-CA"))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+    noEvents.style.display =
+        upcomingEvents.length === 0 ? "block" : "none";
+
+    upcomingEvents.forEach(item => {
+
+        const card = document.createElement("div");
+        card.className = "event-card";
+
+        const title = document.createElement("h3");
+        title.textContent = "📌 " + item.title;
+
+        const date = document.createElement("p");
+        date.textContent = "📅 " + item.date;
+
+        const category = document.createElement("span");
+        category.className = "event-category";
+        category.textContent = item.category;
+
+        const description = document.createElement("p");
+        description.textContent =
+            item.description || "No description provided.";
+
+        card.append(title, date, category, description);
+
+        if (getRole() === "Admin") {
+
+            const editButton = document.createElement("button");
+            editButton.className =
+                "calendar-btn edit-event";
+            editButton.textContent = "✏️ Edit";
+
+            editButton.onclick = function() {
+                editEvent(item.originalIndex);
+            };
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className =
+                "calendar-btn delete-event";
+            deleteButton.textContent = "🗑️ Delete";
+
+            deleteButton.onclick = function() {
+                deleteEvent(item.originalIndex);
+            };
+
+            card.append(editButton, deleteButton);
+
+        }
+
+        eventList.appendChild(card);
+
+    });
+
+}
+
+// DISPLAY MONTHLY CALENDAR
+
+function displayCalendar() {
+
+    const grid =
+        document.getElementById("calendarGrid");
+
+    grid.innerHTML = "";
+
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    document.getElementById("monthYear").textContent =
+        currentDate.toLocaleString("en-US", {
+            month: "long",
+            year: "numeric"
+        });
+
+    const weekdays = [
+        "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
+    ];
+
+    weekdays.forEach(day => {
+
+        const heading = document.createElement("div");
+        heading.className = "weekday";
+        heading.textContent = day;
+
+        grid.appendChild(heading);
+
+    });
+
+    const firstDay = new Date(year, month, 1).getDay();
+
+    const totalDays = new Date(year, month + 1, 0).getDate();
+
+    const today = new Date();
+    const todayString =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+
+    for (let i = 0; i < firstDay; i++) {
+
+        const empty = document.createElement("div");
+        empty.className = "calendar-day empty";
+
+        grid.appendChild(empty);
+
+    }
+
+    for (let day = 1; day <= totalDays; day++) {
+
+        const dateString =
+            year + "-" +
+            String(month + 1).padStart(2, "0") + "-" +
+            String(day).padStart(2, "0");
+
+        const dayBox = document.createElement("div");
+        dayBox.className = "calendar-day";
+
+        if (dateString === todayString) {
+            dayBox.classList.add("today");
+        }
+
+        const dayNumber = document.createElement("strong");
+        dayNumber.textContent = day;
+
+        dayBox.appendChild(dayNumber);
+
+        const dayEvents = events.filter(
+            item => item.date === dateString
+        );
+
+        dayEvents.forEach(item => {
+
+            const eventLabel = document.createElement("span");
+            eventLabel.className = "event-dot";
+            eventLabel.textContent = item.title;
+
+            dayBox.appendChild(eventLabel);
+
+        });
+
+        grid.appendChild(dayBox);
+
+    }
+
+}
+
+// CHANGE MONTH
+
+function changeMonth(amount) {
+
+    currentDate.setMonth(
+        currentDate.getMonth() + amount
+    );
+
+    displayCalendar();
+
+}
+
+// EDIT EVENT
+
+function editEvent(index) {
+
+    if (getRole() !== "Admin") return;
+
+    const item = events[index];
+
+    editingIndex = index;
+
+    document.getElementById("eventTitle").value = item.title;
+    document.getElementById("eventDate").value = item.date;
+    document.getElementById("eventCategory").value = item.category;
+    document.getElementById("eventDescription").value =
+        item.description;
+
+    document.getElementById("formTitle").textContent =
+        "✏️ Edit Academic Event";
+
+    document.getElementById("saveEventButton").textContent =
+        "Update Event";
+
+    document.getElementById("eventFormSection")
+        .scrollIntoView({behavior: "smooth"});
+
+}
+
+// DELETE EVENT
+
+function deleteEvent(index) {
+
+    if (getRole() !== "Admin") return;
+
+    if (confirm("Are you sure you want to delete this event?")) {
+
+        events.splice(index, 1);
+
+        localStorage.setItem(
+            "academicEvents",
+            JSON.stringify(events)
+        );
+
+        alert("Event deleted successfully!");
+
+        displayEvents();
+        displayCalendar();
+
+    }
+
+}
+
+// CANCEL EDIT
+
+function cancelEdit() {
+
+    editingIndex = -1;
+
+    document.getElementById("formTitle").textContent =
+        "➕ Add Academic Event";
+
+    document.getElementById("saveEventButton").textContent =
+        "Save Event";
+
+}
+
+// INITIALIZE PAGE
+
+changeRole();
+
+</script>
+
+</body>
+</html>

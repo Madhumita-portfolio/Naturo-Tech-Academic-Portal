@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignments & Homeworks</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .assignment-page {
+            background: #f4f7ff;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .assignment-container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .assignment-header {
+            background: linear-gradient(135deg, #dce8ff, #f0e2ff);
+            padding: 28px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+        }
+
+        .assignment-header h1 {
+            color: #34446b;
+            margin-bottom: 8px;
+        }
+
+        .assignment-header p {
+            color: #606b85;
+        }
+
+        .assignment-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .assignment-stat {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .assignment-stat h3 {
+            color: #68748f;
+            font-size: 15px;
+        }
+
+        .assignment-stat p {
+            font-size: 27px;
+            font-weight: bold;
+            color: #46577e;
+            margin-top: 10px;
+        }
+
+        .assignment-card {
+            background: white;
+            padding: 25px;
+            border-radius: 17px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .assignment-card h2 {
+            color: #394b72;
+            margin-bottom: 20px;
+        }
+
+        .assignment-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 17px;
+        }
+
+        .assignment-form label {
+            display: block;
+            margin-bottom: 7px;
+            color: #46516b;
+            font-weight: 600;
+        }
+
+        .assignment-form input,
+        .assignment-form select,
+        .assignment-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d8deeb;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .assignment-form textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .assignment-btn {
+            background: #647fc1;
+            color: white;
+            border: none;
+            padding: 12px 23px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .assignment-btn:hover {
+            background: #4e68a5;
+        }
+
+        .cancel-btn {
+            background: #929bb0;
+            margin-left: 8px;
+        }
+
+        .assignment-search {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d8deeb;
+            border-radius: 9px;
+            margin-bottom: 18px;
+        }
+
+        .assignment-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .assignment-table th {
+            background: #e9efff;
+            color: #40527b;
+            padding: 14px;
+            text-align: left;
+        }
+
+        .assignment-table td {
+            padding: 13px;
+            border-bottom: 1px solid #edf0f6;
+            color: #505b70;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .type-badge {
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .assignment-badge {
+            background: #e4eaff;
+            color: #536bb1;
+        }
+
+        .homework-badge {
+            background: #f4e5ff;
+            color: #9162b4;
+        }
+
+        .edit-btn, .delete-btn {
+            border: none;
+            padding: 7px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 2px;
+        }
+
+        .edit-btn {
+            background: #e4efff;
+            color: #4568a9;
+        }
+
+        .delete-btn {
+            background: #ffe5e5;
+            color: #c34e4e;
+        }
+
+        @media(max-width: 650px) {
+            .assignment-page {
+                padding: 15px;
+            }
+
+            .assignment-form {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body class="assignment-page">
+
+<div class="assignment-container">
+
+    <div class="assignment-header">
+        <h1>📚 Assignments & Homeworks</h1>
+        <p>Manage subject-wise assignments and homeworks in one place.</p>
+    </div>
+
+    <div class="assignment-stats">
+        <div class="assignment-stat">
+            <h3>📝 Total Records</h3>
+            <p id="totalRecords">0</p>
+        </div>
+
+        <div class="assignment-stat">
+            <h3>📘 Assignments</h3>
+            <p id="totalAssignments">0</p>
+        </div>
+
+        <div class="assignment-stat">
+            <h3>📖 Homeworks</h3>
+            <p id="totalHomeworks">0</p>
+        </div>
+    </div>
+
+    <div class="assignment-card">
+        <h2 id="formHeading">➕ Add New Assignment / Homework</h2>
+
+        <form id="assignmentForm" class="assignment-form">
+
+            <div>
+                <label>Type</label>
+                <select id="taskType" required>
+                    <option value="">Select Type</option>
+                    <option value="Assignment">Assignment</option>
+                    <option value="Homework">Homework</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Subject</label>
+                <select id="subjectId" required>
+                    <option value="">Select Subject</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Teacher Name</label>
+                <input type="text" id="teacherName"
+                       placeholder="Teacher name" readonly>
+            </div>
+
+            <div>
+                <label>Title</label>
+                <input type="text" id="taskTitle"
+                       placeholder="Enter title" required>
+            </div>
+
+            <div>
+                <label>Due Date</label>
+                <input type="date" id="dueDate" required>
+            </div>
+
+            <div class="full-width">
+                <label>Description / Instructions</label>
+                <textarea id="description"
+                    placeholder="Enter assignment or homework details"
+                    required></textarea>
+            </div>
+
+            <div class="full-width">
+                <button type="submit" class="assignment-btn"
+                        id="submitBtn">Add Record</button>
+
+                <button type="button"
+                        class="assignment-btn cancel-btn"
+                        id="cancelBtn"
+                        style="display:none"
+                        onclick="cancelEdit()">Cancel Edit</button>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="assignment-card">
+        <h2>📋 Assignment & Homework Records</h2>
+
+        <input type="text"
+               class="assignment-search"
+               id="searchBox"
+               placeholder="🔍 Search by title, subject or teacher...">
+
+        <div class="table-wrapper">
+            <table class="assignment-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Subject</th>
+                        <th>Teacher</th>
+                        <th>Title</th>
+                        <th>Due Date</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recordsTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <button class="assignment-btn"
+            onclick="location.href='dashboard.html'">
+        ← Back to Dashboard
+    </button>
+
+</div>
+
+<script>
+    let subjects = JSON.parse(localStorage.getItem("subjects")) || [];
+    let records = JSON.parse(localStorage.getItem("assignments")) || [];
+    let editId = null;
+
+    const subjectSelect = document.getElementById("subjectId");
+    const teacherInput = document.getElementById("teacherName");
+    const form = document.getElementById("assignmentForm");
+
+    function loadSubjects() {
+        subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+
+        subjects.forEach(subject => {
+            const option = document.createElement("option");
+            option.value = subject.subjectId;
+            option.textContent = subject.subjectName;
+            subjectSelect.appendChild(option);
+        });
+    }
+
+    subjectSelect.addEventListener("change", function() {
+        const selected = subjects.find(
+            subject => String(subject.subjectId) === this.value
+        );
+
+        teacherInput.value = selected
+            ? (selected.teacherName || "")
+            : "";
+    });
+
+    function saveRecords() {
+        localStorage.setItem("assignments", JSON.stringify(records));
+    }
+
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const subject = subjects.find(
+            item => String(item.subjectId) === subjectSelect.value
+        );
+
+        if (!subject) {
+            alert("Please add and select a subject first.");
+            return;
+        }
+
+        const record = {
+            id: editId || Date.now(),
+            type: document.getElementById("taskType").value,
+            subjectId: subject.subjectId,
+            subjectName: subject.subjectName,
+            teacherName: subject.teacherName || "",
+            title: document.getElementById("taskTitle").value.trim(),
+            dueDate: document.getElementById("dueDate").value,
+            description: document.getElementById("description").value.trim()
+        };
+
+        if (editId !== null) {
+            records = records.map(item =>
+                item.id === editId ? record : item
+            );
+            alert("Record updated successfully!");
+        } else {
+            records.push(record);
+            alert("Record added successfully!");
+        }
+
+        saveRecords();
+        form.reset();
+        cancelEdit();
+        displayRecords();
+    });
+
+    function displayRecords() {
+        const table = document.getElementById("recordsTable");
+        const search = document.getElementById("searchBox")
+            .value.toLowerCase();
+
+        table.innerHTML = "";
+
+        const filtered = records.filter(item =>
+            (item.title || "").toLowerCase().includes(search) ||
+            (item.subjectName || "").toLowerCase().includes(search) ||
+            (item.teacherName || "").toLowerCase().includes(search) ||
+            (item.type || "").toLowerCase().includes(search)
+        );
+
+        filtered.forEach(item => {
+            const row = document.createElement("tr");
+
+            const typeClass = item.type === "Homework"
+                ? "homework-badge"
+                : "assignment-badge";
+
+            const cells = [
+                item.type,
+                item.subjectName,
+                item.teacherName,
+                item.title,
+                item.dueDate,
+                item.description
+            ];
+
+            cells.forEach((value, index) => {
+                const cell = document.createElement("td");
+
+                if (index === 0) {
+                    const badge = document.createElement("span");
+                    badge.className = "type-badge " + typeClass;
+                    badge.textContent = value;
+                    cell.appendChild(badge);
+                } else {
+                    cell.textContent = value || "-";
+                }
+
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            const editButton = document.createElement("button");
+            editButton.className = "edit-btn";
+            editButton.textContent = "Edit";
+            editButton.addEventListener("click", () => editRecord(item.id));
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-btn";
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", () => deleteRecord(item.id));
+
+            actionCell.append(editButton, deleteButton);
+            row.appendChild(actionCell);
+
+            table.appendChild(row);
+        });
+
+        if (filtered.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 7;
+            cell.textContent = "No records found. Add your first assignment or homework!";
+            cell.style.textAlign = "center";
+            row.appendChild(cell);
+            table.appendChild(row);
+        }
+
+        document.getElementById("totalRecords").textContent = records.length;
+        document.getElementById("totalAssignments").textContent =
+            records.filter(item => item.type === "Assignment").length;
+        document.getElementById("totalHomeworks").textContent =
+            records.filter(item => item.type === "Homework").length;
+    }
+
+    function editRecord(id) {
+        const item = records.find(record => record.id === id);
+
+        if (!item) return;
+
+        editId = id;
+
+        document.getElementById("taskType").value = item.type;
+        subjectSelect.value = item.subjectId;
+        teacherInput.value = item.teacherName;
+        document.getElementById("taskTitle").value = item.title;
+        document.getElementById("dueDate").value = item.dueDate;
+        document.getElementById("description").value = item.description;
+
+        document.getElementById("formHeading").textContent = "✏️ Edit Record";
+        document.getElementById("submitBtn").textContent = "Update Record";
+        document.getElementById("cancelBtn").style.display = "inline-block";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteRecord(id) {
+        if (confirm("Are you sure you want to delete this record?")) {
+            records = records.filter(item => item.id !== id);
+            saveRecords();
+            displayRecords();
+            alert("Record deleted successfully!");
+        }
+    }
+
+    function cancelEdit() {
+        editId = null;
+        form.reset();
+
+        document.getElementById("formHeading").textContent =
+            "➕ Add New Assignment / Homework";
+        document.getElementById("submitBtn").textContent = "Add Record";
+        document.getElementById("cancelBtn").style.display = "none";
+    }
+
+    document.getElementById("searchBox").addEventListener(
+        "input", displayRecords
+    );
+
+    loadSubjects();
+    displayRecords();
+</script>
+
+</body>
+</html>

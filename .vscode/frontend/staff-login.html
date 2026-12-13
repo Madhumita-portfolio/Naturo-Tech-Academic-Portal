@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Login | Naturo Tech</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e9efff, #f8edff);
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .login-container {
+            background: white;
+            width: 100%;
+            max-width: 430px;
+            padding: 38px 30px;
+            border-radius: 22px;
+            box-shadow: 0 8px 30px rgba(70, 80, 130, 0.12);
+        }
+
+        .login-icon {
+            width: 75px;
+            height: 75px;
+            background: #e9efff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            margin: 0 auto 18px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #394b72;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #78839a;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            color: #46516b;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            box-sizing: border-box;
+            border: 1px solid #d6ddec;
+            border-radius: 9px;
+            font-size: 15px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #718bc9;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #647fc1;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .login-btn:hover {
+            background: #4e68a5;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #647fc1;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .demo-details {
+            margin-top: 22px;
+            padding: 13px;
+            background: #f0f3ff;
+            border-radius: 10px;
+            color: #526184;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        @media(max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="login-icon">🔐</div>
+
+        <h1>Staff Login</h1>
+
+        <p class="subtitle">
+            Welcome back to CampusFlow!
+            Login to manage your academic activities.
+        </p>
+
+        <form id="loginForm">
+
+            <label for="role">Select Your Role</label>
+
+            <select id="role" required>
+                <option value="">Choose Role</option>
+                <option value="Admin">Admin</option>
+                <option value="Teacher">Teacher</option>
+            </select>
+
+            <label for="username">Username</label>
+
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter your username"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit" class="login-btn">
+                Sign In →
+            </button>
+
+        </form>
+
+        <div id="message"></div>
+
+        <a href="index.html" class="back-link">
+            ← Back to Home
+        </a>
+
+    </div>
+
+    <script>
+
+        document.getElementById("loginForm").addEventListener(
+            "submit", function(event) {
+
+                event.preventDefault();
+
+                const role = document.getElementById("role").value;
+                const username = document.getElementById("username").value.trim();
+                const password = document.getElementById("password").value;
+
+                const message = document.getElementById("message");
+
+                let valid = false;
+
+                if (
+                    role === "Admin" &&
+                    username === "Admin" &&
+                    password === "admin@45"
+                ) {
+                    valid = true;
+                }
+
+                if (
+                    role === "Teacher" &&
+                    username === "Teacher" &&
+                    password === "teacher@46"
+                ) {
+                    valid = true;
+                }
+
+                if (valid) {
+
+                    sessionStorage.setItem("staffLoggedIn", "true");
+                    sessionStorage.setItem("staffRole", role);
+
+                    message.style.color = "green";
+                    message.textContent = "Login successful!";
+
+                    setTimeout(function() {
+                        window.location.href = "dashboard.html";
+                    }, 700);
+
+                } else {
+
+                    message.style.color = "red";
+                    message.textContent =
+                        "Invalid login details. Please try again.";
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>

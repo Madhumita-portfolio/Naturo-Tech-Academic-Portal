@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Student - Naturo Tech</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="registration-page">
+
+<header class="registration-header">
+    <h2>Naturo Tech</h2>
+    <a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<main class="registration-container">
+
+    <div class="registration-heading">
+        <h1>Update Student Details</h1>
+        <p>Search for a student and update their information.</p>
+    </div>
+
+    <div class="student-form">
+
+        <h3>Search Student</h3>
+
+        <div class="form-group">
+            <label>Enter Student ID</label>
+            <div class="search-update">
+                <input type="text" id="searchId"
+                       placeholder="Enter Student ID">
+                <button type="button" class="submit-btn"
+                        onclick="findStudent()">Search</button>
+            </div>
+        </div>
+
+        <p id="message"></p>
+
+        <form id="updateForm" style="display:none;">
+
+            <h3>Personal Information</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Student ID</label>
+                    <input type="text" name="studentId" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="fullName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" name="dob" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="gender" required>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone"
+                           pattern="[0-9]{10}" maxlength="10" required>
+                </div>
+
+            </div>
+
+            <h3>Academic Information</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Department</label>
+                    <select name="department" required>
+                        <option>ECE</option>
+                        <option>CSE</option>
+                        <option>EEE</option>
+                        <option>IT</option>
+                        <option>Mechanical</option>
+                        <option>Civil</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Year of Study</label>
+                    <select name="year" required>
+                        <option>First Year</option>
+                        <option>Second Year</option>
+                        <option>Third Year</option>
+                        <option>Fourth Year</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Semester</label>
+                    <select name="semester" required>
+                        <option>Semester 1</option>
+                        <option>Semester 2</option>
+                        <option>Semester 3</option>
+                        <option>Semester 4</option>
+                        <option>Semester 5</option>
+                        <option>Semester 6</option>
+                        <option>Semester 7</option>
+                        <option>Semester 8</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <h3>Parent / Guardian Information</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Father's Name</label>
+                    <input type="text" name="fatherName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Father's Mobile Number</label>
+                    <input type="tel" name="fatherMobile"
+                           pattern="[0-9]{10}" maxlength="10" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mother's Name</label>
+                    <input type="text" name="motherName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mother's Mobile Number</label>
+                    <input type="tel" name="motherMobile"
+                           pattern="[0-9]{10}" maxlength="10" required>
+                </div>
+
+            </div>
+
+            <h3>Address Information</h3>
+
+            <div class="form-group">
+                <label>Permanent Address</label>
+                <textarea name="address" rows="4"></textarea>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="submit-btn">
+                    Update Student
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let selectedIndex = -1;
+
+function findStudent() {
+
+    const id = document.getElementById("searchId").value.trim().toLowerCase();
+
+    students = JSON.parse(localStorage.getItem("students")) || [];
+
+    selectedIndex = students.findIndex(
+        student => student.studentId.toLowerCase() === id
+    );
+
+    const message = document.getElementById("message");
+    const form = document.getElementById("updateForm");
+
+    if (selectedIndex === -1 || id === "") {
+        message.textContent = "Student not found. Please check the Student ID.";
+        message.style.color = "red";
+        form.style.display = "none";
+        return;
+    }
+
+    const student = students[selectedIndex];
+
+    Object.keys(student).forEach(key => {
+        const field = form.elements.namedItem(key);
+
+        if (field) {
+            field.value = student[key];
+        }
+    });
+
+    form.style.display = "block";
+    message.textContent = "Student found! You can now edit the details.";
+    message.style.color = "green";
+}
+
+document.getElementById("updateForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    if (selectedIndex === -1) return;
+
+    const formData = new FormData(this);
+    const updatedStudent = Object.fromEntries(formData.entries());
+
+    students = JSON.parse(localStorage.getItem("students")) || [];
+
+    students[selectedIndex] = updatedStudent;
+
+    localStorage.setItem("students", JSON.stringify(students));
+
+    alert("Student details updated successfully!");
+
+    window.location.href = "view-students.html";
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Class Code Verification | Naturo Tech</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e9efff, #f8edff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .code-container {
+            background: white;
+            width: 100%;
+            max-width: 430px;
+            padding: 40px 30px;
+            border-radius: 22px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(70, 80, 130, 0.12);
+        }
+
+        .lock-icon {
+            width: 80px;
+            height: 80px;
+            background: #e9efff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 38px;
+        }
+
+        .code-container h1 {
+            color: #394b72;
+            margin-bottom: 10px;
+            font-size: 27px;
+        }
+
+        .code-container p {
+            color: #78839a;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .code-container input {
+            width: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+            border: 1px solid #d6ddec;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 18px;
+        }
+
+        .code-container input:focus {
+            border-color: #718bc9;
+            box-shadow: 0 0 5px rgba(113, 139, 201, 0.25);
+        }
+
+        .verify-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #647fc1;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .verify-btn:hover {
+            background: #4e68a5;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 22px;
+            color: #647fc1;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        @media(max-width: 480px) {
+            .code-container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="code-container">
+
+        <div class="lock-icon">🔐</div>
+
+        <h1>Welcome to Your Class!</h1>
+
+        <p>
+            Enter your class access code to continue
+            to the CampusFlow dashboard.
+        </p>
+
+        <form id="codeForm">
+
+            <input
+                type="text"
+                id="classCode"
+                placeholder="Enter Class Code"
+                required
+                autocomplete="off"
+            >
+
+            <button type="submit" class="verify-btn">
+                Verify Code →
+            </button>
+
+        </form>
+
+        <div id="message"></div>
+
+        <a href="index.html" class="back-btn">
+            ← Back to Home
+        </a>
+
+    </div>
+
+    <script>
+        // Temporary demonstration class code
+        const validClassCode = "ECEC@207";
+
+        document.getElementById("codeForm").addEventListener(
+            "submit",
+            function(event) {
+
+                event.preventDefault();
+
+                const enteredCode =
+                    document.getElementById("classCode")
+                    .value.trim().toUpperCase();
+
+                const message =
+                    document.getElementById("message");
+
+                if (enteredCode === validClassCode) {
+
+                    message.style.color = "green";
+                    message.textContent =
+                        "Code verified successfully!";
+
+                    sessionStorage.setItem("classAccess", "true");
+
+                    setTimeout(function() {
+                        window.location.href = "dashboard.html";
+                    }, 700);
+
+                } else {
+
+                    message.style.color = "red";
+                    message.textContent =
+                        "Incorrect class code. Please try again.";
+
+                }
+            }
+        );
+    </script>
+
+</body>
+</html>
